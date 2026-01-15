@@ -1,0 +1,359 @@
+<!DOCTYPE html>
+<html lang="pt-br">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Archives saved</title>
+    <script src="https://cdn.jsdelivr.net/npm/@tailwindcss/browser@4"></script>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;400;700;900&display=swap');
+
+        body {
+            margin: 0;
+            padding: 0;
+            font-family: 'Inter', sans-serif;
+            background-color: #000;
+            overflow: hidden;
+            color: white;
+        }
+
+        /* Intro Screen */
+        #intro-screen {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background-color: #000;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            z-index: 100;
+            transition: transform 1s cubic-bezier(0.77, 0, 0.175, 1);
+        }
+
+        .welcome-text {
+            font-size: 4rem;
+            font-weight: 900;
+            letter-spacing: -2px;
+            opacity: 0;
+            transform: translateY(20px);
+            animation: fadeIn 1.5s forwards ease-out;
+        }
+
+        @keyframes fadeIn {
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        /* Sidebar - 30% */
+        #sidebar {
+            position: fixed;
+            top: 0;
+            left: -30%;
+            width: 30%;
+            height: 100%;
+            background: rgba(10, 10, 10, 0.98);
+            backdrop-filter: blur(20px);
+            border-right: 1px solid rgba(255,255,255,0.1);
+            z-index: 50;
+            transition: left 0.5s cubic-bezier(0.77, 0, 0.175, 1);
+            padding: 80px 25px 30px 25px;
+            display: flex;
+            flex-direction: column;
+        }
+
+        #sidebar.open { left: 0; }
+
+        .sidebar-item {
+            font-size: 1rem;
+            color: #aaa;
+            text-decoration: none;
+            transition: 0.3s;
+            padding: 12px;
+            display: block;
+            border-radius: 8px;
+            cursor: pointer;
+            margin-bottom: 5px;
+        }
+
+        .sidebar-item:hover, .sidebar-item.active {
+            color: #fff;
+            background: rgba(255,255,255,0.05);
+        }
+
+        /* Botão Hamburguer */
+        #menu-toggle {
+            position: fixed;
+            top: 25px;
+            left: 25px;
+            z-index: 60;
+            background: white;
+            border: none;
+            width: 45px;
+            height: 45px;
+            border-radius: 10px;
+            cursor: pointer;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            gap: 5px;
+        }
+
+        #menu-toggle span {
+            display: block;
+            width: 25px;
+            height: 2px;
+            background: black;
+            transition: 0.3s;
+        }
+
+        #menu-toggle.active span:nth-child(1) { transform: translateY(7px) rotate(45deg); }
+        #menu-toggle.active span:nth-child(2) { opacity: 0; }
+        #menu-toggle.active span:nth-child(3) { transform: translateY(-7px) rotate(-45deg); }
+
+        /* Main Content */
+        #test-hub {
+            height: 100vh;
+            width: 100%;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            background: radial-gradient(circle at center, #111 0%, #000 100%);
+        }
+
+        /* Caixa do Título da Aba */
+        .tab-box {
+            background: rgba(255, 255, 255, 0.05);
+            border: 1px solid rgba(255, 255, 255, 0.2);
+            padding: 8px 25px;
+            border-radius: 50px;
+            margin-bottom: 30px;
+            animation: slideDown 0.5s ease;
+        }
+
+        .tab-title {
+            font-size: 0.9rem;
+            font-weight: 800;
+            text-transform: uppercase;
+            letter-spacing: 3px;
+            color: #fff;
+        }
+
+        @keyframes slideDown {
+            from { opacity: 0; transform: translateY(-20px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        /* Grid de Botões */
+        .links-container {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 15px;
+            width: 100%;
+            max-width: 500px;
+            animation: fadeInContent 0.8s ease;
+        }
+
+        @keyframes fadeInContent {
+            from { opacity: 0; filter: blur(10px); }
+            to { opacity: 1; filter: blur(0); }
+        }
+
+        .hub-btn {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 1rem;
+            font-size: 0.95rem;
+            font-weight: 700;
+            color: #000;
+            background-color: #fff;
+            border-radius: 12px;
+            text-decoration: none;
+            transition: 0.3s;
+            text-align: center;
+        }
+
+        .hub-btn:hover {
+            background: transparent;
+            color: #fff;
+            box-shadow: 0 0 20px rgba(255,255,255,0.2);
+            outline: 2px solid #fff;
+        }
+
+        /* Estilo Discord Sidebar */
+        .discord-btn {
+            background: #fff;
+            color: #000;
+            padding: 12px;
+            border-radius: 10px;
+            text-align: center;
+            font-weight: 700;
+            text-decoration: none;
+            font-size: 0.8rem;
+            transition: 0.3s;
+        }
+        .discord-btn:hover { opacity: 0.8; }
+
+        #circle {
+            width: 20px;
+            height: 20px;
+            border: 1px solid white;
+            border-radius: 50%;
+            position: fixed;
+            pointer-events: none;
+            z-index: 999;
+            transition: transform 0.1s ease-out;
+        }
+
+        .slide-left { transform: translateX(-100%); }
+
+        @media (max-width: 768px) {
+            #sidebar { width: 80%; left: -80%; }
+            .links-container { grid-template-columns: 1fr; padding: 0 20px; }
+        }
+    </style>
+</head>
+<body>
+
+    <div id="circle"></div>
+
+    <button id="menu-toggle" onclick="toggleMenu()">
+        <span></span><span></span><span></span>
+    </button>
+
+    <nav id="sidebar">
+        <div class="mb-10">
+            <h2 class="text-2xl font-black italic tracking-tighter">ARCHIVES</h2>
+        </div>
+
+        <div class="flex flex-col gap-2">
+            <div class="sidebar-item active" onclick="switchTab('home')">Início</div>
+            <div class="sidebar-item" onclick="switchTab('crackeados')">Cheats Crackeados</div>
+            <div class="sidebar-item" onclick="switchTab('forge')">Forge Cheats</div>
+            <div class="sidebar-item" onclick="switchTab('free')">Free Cheats</div>
+            <div class="sidebar-item" onclick="switchTab('lunar')">Lunar Client Cracked</div>
+        </div>
+
+        <div class="mt-auto flex flex-col gap-2">
+            <span class="text-[10px] text-gray-500 uppercase tracking-widest font-bold">Comunidade</span>
+            <a href="https://discord.gg/zgVH9NtG7y" target="_blank" class="discord-btn">Crack Crew</a>
+            <a href="https://discord.gg/vbwrz6y8WQ" target="_blank" class="discord-btn">>XSOS<</a>
+        </div>
+    </nav>
+
+    <div id="intro-screen" onclick="startTransition()">
+        <div class="welcome-text">Bem vindo</div>
+    </div>
+
+    <main id="test-hub">
+        <!-- Caixa com o nome da aba -->
+        <div class="tab-box">
+            <span id="current-tab-name" class="tab-title">Início</span>
+        </div>
+
+        <!-- Container de links que muda via JS -->
+        <div id="links-grid" class="links-container">
+            <!-- Conteúdo inicial -->
+            <p class="text-gray-500 text-center col-span-2">Selecione uma categoria no menu lateral para visualizar os arquivos.</p>
+        </div>
+
+        <footer class="absolute bottom-8 w-full text-center text-gray-700 text-[10px] tracking-[0.3em] uppercase">
+            Feito por um nerdola • 2026
+        </footer>
+    </main>
+
+    <script>
+        const circle = document.getElementById('circle');
+        const sidebar = document.getElementById('sidebar');
+        const menuToggle = document.getElementById('menu-toggle');
+        const tabTitle = document.getElementById('current-tab-name');
+        const linksGrid = document.getElementById('links-grid');
+
+        // Dados das Abas
+        const tabs = {
+            home: {
+                name: "Início",
+                content: '<p class="text-gray-500 text-center col-span-2">Abra o menu lateral e escolha uma categoria para baixar.</p>'
+            },
+            crackeados: {
+                name: "Cheats Crackeados",
+                links: [
+                    { name: "Slinky", url: "https://gofile.io/d/dPJGMB" },
+                    { name: "Vape v4.17", url: "https://gofile.io/d/aamzYR" },
+                    { name: "Vape v4.18", url: "https://gofile.io/d/SPA55Q" }
+                ]
+            },
+            forge: {
+                name: "Forge Cheats",
+                links: [
+                    { name: "Myau", url: "https://gofile.io/d/RC0u0a" },
+                    { name: "Todos os Raven", url: "https://gofile.io/d/kf7bRa" }
+                ]
+            },
+            free: {
+                name: "Free Cheats",
+                links: [
+                    { name: "Vestige v3", url: "https://workupload.com/file/tFpgua6Jqgv" },
+                    { name: "Biggie", url: "https://gofile.io/d/bElmfe" }
+                ]
+            },
+            lunar: {
+                name: "Lunar Client Cracked",
+                links: [
+                    { name: "Lunar Cracked", url: "https://gofile.io/d/BAZ6Y8" }
+                ]
+            }
+        };
+
+        function switchTab(tabKey) {
+            const tab = tabs[tabKey];
+            tabTitle.innerText = tab.name;
+            
+            // Limpa e reconstrói o grid
+            linksGrid.innerHTML = '';
+            
+            if (tab.links) {
+                tab.links.forEach(link => {
+                    const a = document.createElement('a');
+                    a.href = link.url;
+                    a.target = "_blank";
+                    a.className = "hub-btn";
+                    a.innerText = link.name;
+                    linksGrid.appendChild(a);
+                });
+            } else {
+                linksGrid.innerHTML = tab.content;
+            }
+
+            // Fecha o menu no mobile ao clicar
+            if (window.innerWidth < 768) toggleMenu();
+
+            // Marca item ativo na sidebar
+            document.querySelectorAll('.sidebar-item').forEach(el => el.classList.remove('active'));
+            event.currentTarget.classList.add('active');
+        }
+
+        document.addEventListener('mousemove', (e) => {
+            circle.style.left = e.clientX - 10 + 'px';
+            circle.style.top = e.clientY - 10 + 'px';
+        });
+
+        function toggleMenu() {
+            sidebar.classList.toggle('open');
+            menuToggle.classList.toggle('active');
+        }
+
+        function startTransition() {
+            document.getElementById('intro-screen').classList.add('slide-left');
+        }
+
+        setTimeout(startTransition, 3000);
+        
+        // Inicializa com a aba home
+        switchTab('home');
+    </script>
+</body>
+</html>
